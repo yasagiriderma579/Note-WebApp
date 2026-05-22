@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noteskita</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F0E8;
+    --surface: #FDFAF4;
+    --surface2: #EDE8DC;
+    --border: #D4CFC3;
+    --border2: #C0BAB0;
+    --text: #1A1714;
+    --text2: #5C5750;
+    --text3: #9C9690;
+    --accent: #2A5C45;
+    --accent2: #3D7A5F;
+    --accent-light: #E0EDE7;
+    --yellow: #F5E6A3;
+    --yellow2: #E8D070;
+    --yellow3: #7A6820;
+    --pink: #F5D0D0;
+    --pink2: #E8A0A0;
+    --pink3: #7A2020;
+    --blue: #C8DDEF;
+    --blue2: #8BBAD4;
+    --blue3: #1A3D5C;
+    --purple: #DDD0ED;
+    --purple2: #B899D4;
+    --purple3: #3D1F5C;
+    --green: #C8E8D4;
+    --green2: #88C8A0;
+    --green3: #1A4D2A;
+    --shadow: 3px 3px 0px rgba(0,0,0,0.12);
+    --shadow-hover: 5px 5px 0px rgba(0,0,0,0.18);
+    --r: 4px;
+  }
+
+  body {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* --- HEADER --- */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; }
+
+  .tab-switcher {
+    display: flex;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .tab-btn {
+    padding: 8px 20px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .tab-btn:not(.active):hover { background: var(--border); }
+
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .add-btn {
+    padding: 9px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--r);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow);
+    transition: all 0.15s;
+  }
+
+  .add-btn:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: var(--shadow-hover); }
+  .add-btn:active { transform: translateY(0); box-shadow: var(--shadow); }
+
+  /* --- MAIN LAYOUT --- */
+  main {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* --- FILTER BAR --- */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar span {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-right: 4px;
+  }
+
+  .color-filter {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s;
+    flex-shrink: 0;
+  }
+  .color-filter:hover { transform: scale(1.15); }
+  .color-filter.active { border-color: var(--text); transform: scale(1.1); }
+
+  /* --- STICKY NOTES GRID --- */
+  .sticky-grid {
+    columns: 280px;
+    column-gap: 1.25rem;
+  }
+
+  .sticky-note {
+    break-inside: avoid;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 1.25rem;
+    border: 2px solid rgba(0,0,0,0.1);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .sticky-note::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(0,0,0,0.08);
+  }
+
+  .sticky-note:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+  .sticky-note.color-yellow { background: var(--yellow); }
+  .sticky-note.color-pink   { background: var(--pink); }
+  .sticky-note.color-blue   { background: var(--blue); }
+  .sticky-note.color-purple { background: var(--purple); }
+  .sticky-note.color-green  { background: var(--green); }
+
+  .note-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 14px 6px;
+    gap: 8px;
+  }
+
+  .note-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    flex: 1;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .note-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+  .sticky-note:hover .note-actions { opacity: 1; }
+
+  .note-action-btn {
+    width: 26px; height: 26px;
+    border: none;
+    background: rgba(0,0,0,0.08);
+    border-radius: var(--r);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    transition: background 0.1s;
+  }
+  .note-action-btn:hover { background: rgba(0,0,0,0.18); }
+
+  .note-body { padding: 2px 14px 14px; }
+
+  .note-content {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .note-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 14px 10px;
+  }
+
+  .note-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(0,0,0,0.3);
+  }
+
+  /* --- CHECKLIST NOTES --- */
+  .checklist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 720px;
+  }
+
+  .checklist-note {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+  }
+
+  .checklist-note:hover { box-shadow: var(--shadow-hover); }
+
+  .checklist-note.color-yellow { border-left: 5px solid var(--yellow2); }
+  .checklist-note.color-pink   { border-left: 5px solid var(--pink2); }
+  .checklist-note.color-blue   { border-left: 5px solid var(--blue2); }
+  .checklist-note.color-purple { border-left: 5px solid var(--purple2); }
+  .checklist-note.color-green  { border-left: 5px solid var(--green2); }
+
+  .checklist-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .checklist-header-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+
+  .checklist-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .progress-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 20px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .checklist-body { padding: 10px 16px 14px; }
+
+  .checklist-items { display: flex; flex-direction: column; gap: 2px; }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: var(--r);
+    transition: background 0.1s;
+  }
+
+  .checklist-item:hover { background: var(--surface2); }
+
+  .checklist-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .item-label {
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.4;
+    cursor: pointer;
+    word-break: break-word;
+  }
+
+  .item-label.done {
+    text-decoration: line-through;
+    color: var(--text3);
+  }
+
+  .item-del {
+    width: 22px; height: 22px;
+    border: none; background: none;
+    cursor: pointer; font-size: 14px;
+    color: var(--text3);
+    border-radius: var(--r);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.1s, background 0.1s;
+  }
+  .checklist-item:hover .item-del { opacity: 1; }
+  .item-del:hover { background: var(--pink); color: var(--pink3); }
+
+  .add-item-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .add-item-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    outline: none;
+    padding: 4px 0;
+  }
+
+  .add-item-input::placeholder { color: var(--text3); }
+
+  .add-item-btn {
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--border2);
+    background: transparent;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text2);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+    line-height: 1;
+  }
+  .add-item-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .checklist-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px 12px;
+  }
+
+  .checklist-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  .checklist-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+  }
+  .icon-btn:hover { background: var(--surface2); }
+  .icon-btn.danger:hover { background: var(--pink); color: var(--pink3); border-color: var(--pink2); }
+
+  /* --- EMPTY STATE --- */
+  .empty-state {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--text3);
+  }
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+  }
+
+  .empty-state h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    color: var(--text2);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p { font-size: 14px; }
+
+  /* --- MODAL --- */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20, 16, 10, 0.55);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(12px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 18px 20px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .modal-close {
+    width: 30px; height: 30px;
+    border: 1.5px solid var(--border);
+    background: none;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2);
+    transition: all 0.1s;
+  }
+  .modal-close:hover { background: var(--pink); color: var(--pink3); border-color: var(--pink2); }
+
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .field input, .field textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 9px 12px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+
+  .field input:focus, .field textarea:focus { border-color: var(--accent); }
+
+  .color-picker {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cp-swatch {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .cp-swatch:hover { transform: scale(1.1); }
+  .cp-swatch.selected { border-color: var(--text); transform: scale(1.1); }
+  .cp-swatch.c-yellow { background: var(--yellow); }
+  .cp-swatch.c-pink   { background: var(--pink); }
+  .cp-swatch.c-blue   { background: var(--blue); }
+  .cp-swatch.c-purple { background: var(--purple); }
+  .cp-swatch.c-green  { background: var(--green); }
+
+  /* Checklist items in modal */
+  .modal-items { display: flex; flex-direction: column; gap: 6px; }
+
+  .modal-item-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .modal-item-row input[type="text"] {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 7px 10px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+  }
+
+  .modal-item-row input[type="text"]:focus { border-color: var(--accent); }
+
+  .remove-item-btn {
+    width: 28px; height: 28px;
+    border: none; background: none;
+    cursor: pointer; font-size: 15px;
+    color: var(--text3);
+    border-radius: var(--r);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+    flex-shrink: 0;
+  }
+  .remove-item-btn:hover { background: var(--pink); color: var(--pink3); }
+
+  .add-another-btn {
+    padding: 8px 14px;
+    border: 1.5px dashed var(--border2);
+    background: transparent;
+    border-radius: var(--r);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.1s;
+  }
+  .add-another-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .modal-footer {
+    padding: 16px 20px;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .btn-cancel {
+    padding: 9px 18px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    border-radius: var(--r);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .btn-cancel:hover { background: var(--surface2); }
+
+  .btn-save {
+    padding: 9px 22px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--r);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.1s;
+  }
+  .btn-save:hover { background: var(--accent2); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .stat { display: flex; align-items: center; gap: 6px; }
+  .stat-num { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--accent); font-size: 14px; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 1rem; gap: 8px; }
+    .logo { font-size: 1.2rem; }
+    main { padding: 1rem; }
+    .tab-btn { padding: 7px 14px; font-size: 12px; }
+    .add-btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Noteskita
+  </div>
+  <div class="tab-switcher">
+    <button class="tab-btn active" id="tab-sticky" onclick="switchTab('sticky')">
+      📌 Sticky
+    </button>
+    <button class="tab-btn" id="tab-checklist" onclick="switchTab('checklist')">
+      ✅ Checklist
+    </button>
+  </div>
+  <div class="header-actions">
+    <button class="add-btn" onclick="openModal()">
+      + <span>Tambah Note</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- STICKY VIEW -->
+  <div class="view active" id="view-sticky">
+    <div class="filter-bar" id="sticky-filter-bar">
+      <span>Warna:</span>
+      <div class="color-filter active" style="background:#F5F0E8; border-color:#D4CFC3;" data-color="all" onclick="filterStickyColor('all')" title="Semua"></div>
+      <div class="color-filter" style="background:#F5E6A3;" data-color="yellow" onclick="filterStickyColor('yellow')"></div>
+      <div class="color-filter" style="background:#F5D0D0;" data-color="pink" onclick="filterStickyColor('pink')"></div>
+      <div class="color-filter" style="background:#C8DDEF;" data-color="blue" onclick="filterStickyColor('blue')"></div>
+      <div class="color-filter" style="background:#DDD0ED;" data-color="purple" onclick="filterStickyColor('purple')"></div>
+      <div class="color-filter" style="background:#C8E8D4;" data-color="green" onclick="filterStickyColor('green')"></div>
+    </div>
+    <div class="sticky-grid" id="sticky-grid"></div>
+    <div class="empty-state" id="sticky-empty" style="display:none;">
+      <div class="empty-icon">📋</div>
+      <h3>Belum ada sticky note</h3>
+      <p>Klik "Tambah Note" untuk membuat catatan pertama kamu</p>
+    </div>
+  </div>
+
+  <!-- CHECKLIST VIEW -->
+  <div class="view" id="view-checklist">
+    <div class="stats-bar" id="checklist-stats" style="display:none;">
+      <div class="stat"><span class="stat-num" id="stat-total">0</span> total</div>
+      <div class="stat"><span class="stat-num" id="stat-done">0</span> selesai</div>
+      <div class="stat"><span class="stat-num" id="stat-pending">0</span> pending</div>
+    </div>
+    <div class="checklist-list" id="checklist-list"></div>
+    <div class="empty-state" id="checklist-empty" style="display:none;">
+      <div class="empty-icon">✅</div>
+      <h3>Belum ada checklist</h3>
+      <p>Buat checklist baru untuk melacak tugas kamu</p>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Note Baru</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-save" id="modal-save" onclick="saveNote()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // -------- STATE --------
+  let activeTab = 'sticky';
+  let stickyNotes = JSON.parse(localStorage.getItem('noteskita_sticky') || '[]');
+  let checklistNotes = JSON.parse(localStorage.getItem('noteskita_checklist') || '[]');
+  let stickyColorFilter = 'all';
+  let modalMode = 'create'; // 'create' | 'edit'
+  let editingId = null;
+
+  // -------- STORAGE --------
+  function saveSticky() { localStorage.setItem('noteskita_sticky', JSON.stringify(stickyNotes)); }
+  function saveChecklist() { localStorage.setItem('noteskita_checklist', JSON.stringify(checklistNotes)); }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+  function formatDate(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+  }
+
+  // -------- TAB --------
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    if (tab === 'sticky') renderSticky();
+    else renderChecklist();
+  }
+
+  // -------- STICKY RENDER --------
+  function renderSticky() {
+    const grid = document.getElementById('sticky-grid');
+    const empty = document.getElementById('sticky-empty');
+    let notes = stickyColorFilter === 'all'
+      ? stickyNotes
+      : stickyNotes.filter(n => n.color === stickyColorFilter);
+
+    if (notes.length === 0) {
+      grid.style.display = 'none';
+      empty.style.display = 'block';
+      return;
+    }
+    grid.style.display = '';
+    empty.style.display = 'none';
+
+    grid.innerHTML = notes.map(n => `
+      <div class="sticky-note color-${n.color}" onclick="editNote('sticky','${n.id}')">
+        <div class="note-header">
+          <div class="note-title">${esc(n.title) || '<i style="font-weight:400;color:rgba(0,0,0,0.4);font-style:italic;font-family:\'Fraunces\',serif">Tanpa judul</i>'}</div>
+          <div class="note-actions">
+            <button class="note-action-btn" onclick="deleteNote(event,'sticky','${n.id}')" title="Hapus">🗑</button>
+          </div>
+        </div>
+        <div class="note-body"><div class="note-content">${esc(n.content)}</div></div>
+        <div class="note-footer"><div class="note-date">${formatDate(n.ts)}</div></div>
+      </div>
+    `).join('');
+  }
+
+  function filterStickyColor(color) {
+    stickyColorFilter = color;
+    document.querySelectorAll('#sticky-filter-bar .color-filter').forEach(el => {
+      el.classList.toggle('active', el.dataset.color === color);
+    });
+    renderSticky();
+  }
+
+  // -------- CHECKLIST RENDER --------
+  function renderChecklist() {
+    const list = document.getElementById('checklist-list');
+    const empty = document.getElementById('checklist-empty');
+    const statsBar = document.getElementById('checklist-stats');
+
+    if (checklistNotes.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+      statsBar.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    statsBar.style.display = 'flex';
+
+    let totalItems = 0, doneItems = 0;
+    checklistNotes.forEach(n => {
+      totalItems += n.items.length;
+      doneItems += n.items.filter(i => i.done).length;
+    });
+
+    document.getElementById('stat-total').textContent = checklistNotes.length;
+    document.getElementById('stat-done').textContent = doneItems;
+    document.getElementById('stat-pending').textContent = totalItems - doneItems;
+
+    list.innerHTML = checklistNotes.map(n => {
+      const done = n.items.filter(i => i.done).length;
+      const total = n.items.length;
+      const pct = total ? Math.round((done/total)*100) : 0;
+
+      return `
+      <div class="checklist-note color-${n.color}" id="cn-${n.id}">
+        <div class="checklist-header" onclick="editNote('checklist','${n.id}')">
+          <div class="checklist-header-left">
+            <div class="checklist-title">${esc(n.title) || '<i style="font-style:italic;font-weight:400;opacity:.5">Tanpa judul</i>'}</div>
+            <div class="progress-pill">${done}/${total} · ${pct}%</div>
+          </div>
+          <div class="checklist-actions" onclick="event.stopPropagation()">
+            <button class="icon-btn danger" onclick="deleteNote(event,'checklist','${n.id}')" title="Hapus">🗑</button>
+          </div>
+        </div>
+        <div class="checklist-body">
+          <div class="checklist-items" id="ci-${n.id}">
+            ${n.items.map((item, idx) => `
+              <div class="checklist-item" id="item-${n.id}-${idx}">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItem('${n.id}',${idx})">
+                <label class="item-label ${item.done?'done':''}" onclick="toggleItem('${n.id}',${idx})">${esc(item.text)}</label>
+                <button class="item-del" onclick="deleteItem('${n.id}',${idx})" title="Hapus item">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="add-item-row">
+            <input class="add-item-input" id="new-item-${n.id}" placeholder="Tambah item…" onkeydown="if(event.key==='Enter')addItemInline('${n.id}')">
+            <button class="add-item-btn" onclick="addItemInline('${n.id}')">+</button>
+          </div>
+        </div>
+        <div class="checklist-footer">
+          <div class="checklist-date">${formatDate(n.ts)}</div>
+        </div>
+      </div>
+      `;
+    }).join('');
+  }
+
+  function toggleItem(noteId, idx) {
+    const note = checklistNotes.find(n => n.id === noteId);
+    if (!note) return;
+    note.items[idx].done = !note.items[idx].done;
+    saveChecklist();
+    renderChecklist();
+  }
+
+  function deleteItem(noteId, idx) {
+    const note = checklistNotes.find(n => n.id === noteId);
+    if (!note) return;
+    note.items.splice(idx, 1);
+    saveChecklist();
+    renderChecklist();
+  }
+
+  function addItemInline(noteId) {
+    const input = document.getElementById('new-item-' + noteId);
+    const text = input.value.trim();
+    if (!text) return;
+    const note = checklistNotes.find(n => n.id === noteId);
+    if (!note) return;
+    note.items.push({ text, done: false });
+    saveChecklist();
+    renderChecklist();
+    setTimeout(() => {
+      const el = document.getElementById('new-item-' + noteId);
+      if (el) el.focus();
+    }, 50);
+  }
+
+  // -------- DELETE --------
+  function deleteNote(event, type, id) {
+    event.stopPropagation();
+    if (type === 'sticky') {
+      stickyNotes = stickyNotes.filter(n => n.id !== id);
+      saveSticky(); renderSticky();
+    } else {
+      checklistNotes = checklistNotes.filter(n => n.id !== id);
+      saveChecklist(); renderChecklist();
+    }
+  }
+
+  // -------- MODAL --------
+  let modalItems = [];
+
+  function openModal(type, id) {
+    type = type || activeTab;
+    const overlay = document.getElementById('modal-overlay');
+    const title = document.getElementById('modal-title');
+    const body = document.getElementById('modal-body');
+
+    if (id) {
+      modalMode = 'edit';
+      editingId = id;
+    } else {
+      modalMode = 'create';
+      editingId = null;
+    }
+
+    if (type === 'sticky') {
+      const note = id ? stickyNotes.find(n => n.id === id) : null;
+      title.textContent = id ? 'Edit Sticky Note' : 'Sticky Note Baru';
+      body.innerHTML = `
+        <div class="field">
+          <label>Judul</label>
+          <input type="text" id="f-title" placeholder="Judul catatan…" value="${note ? esc(note.title) : ''}">
+        </div>
+        <div class="field">
+          <label>Isi Catatan</label>
+          <textarea id="f-content" rows="6" placeholder="Tulis catatan di sini…">${note ? esc(note.content) : ''}</textarea>
+        </div>
+        <div class="field">
+          <label>Warna</label>
+          <div class="color-picker">
+            ${['yellow','pink','blue','purple','green'].map(c => `
+              <div class="cp-swatch c-${c} ${(!note && c==='yellow') || (note && note.color===c) ? 'selected' : ''}"
+                   data-color="${c}" onclick="selectColor(this)"></div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      const note = id ? checklistNotes.find(n => n.id === id) : null;
+      title.textContent = id ? 'Edit Checklist' : 'Checklist Baru';
+      modalItems = note ? JSON.parse(JSON.stringify(note.items)) : [];
+
+      body.innerHTML = `
+        <div class="field">
+          <label>Judul</label>
+          <input type="text" id="f-title" placeholder="Judul checklist…" value="${note ? esc(note.title) : ''}">
+        </div>
+        <div class="field">
+          <label>Item</label>
+          <div class="modal-items" id="modal-item-list"></div>
+          <button class="add-another-btn" onclick="addModalItem()" style="margin-top:8px;">+ Tambah item</button>
+        </div>
+        <div class="field">
+          <label>Warna</label>
+          <div class="color-picker">
+            ${['yellow','pink','blue','purple','green'].map(c => `
+              <div class="cp-swatch c-${c} ${(!note && c==='green') || (note && note.color===c) ? 'selected' : ''}"
+                   data-color="${c}" onclick="selectColor(this)"></div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      renderModalItems();
+    }
+
+    // store type on save btn
+    document.getElementById('modal-save').dataset.type = type;
+    overlay.classList.add('open');
+    setTimeout(() => {
+      const first = body.querySelector('input[type="text"], textarea');
+      if (first) first.focus();
+    }, 100);
+  }
+
+  function editNote(type, id) {
+    openModal(type, id);
+  }
+
+  function renderModalItems() {
+    const list = document.getElementById('modal-item-list');
+    if (!list) return;
+    list.innerHTML = modalItems.map((item, idx) => `
+      <div class="modal-item-row">
+        <input type="text" value="${esc(item.text)}" placeholder="Item…"
+               oninput="modalItems[${idx}].text = this.value"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();addModalItem()}">
+        <button class="remove-item-btn" onclick="removeModalItem(${idx})">×</button>
+      </div>
+    `).join('');
+
+    if (modalItems.length > 0) {
+      setTimeout(() => {
+        const inputs = list.querySelectorAll('input');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      }, 20);
+    }
+  }
+
+  function addModalItem() {
+    modalItems.push({ text: '', done: false });
+    renderModalItems();
+  }
+
+  function removeModalItem(idx) {
+    modalItems.splice(idx, 1);
+    renderModalItems();
+  }
+
+  function selectColor(el) {
+    el.closest('.color-picker').querySelectorAll('.cp-swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function getSelectedColor() {
+    const sel = document.querySelector('.cp-swatch.selected');
+    return sel ? sel.dataset.color : 'yellow';
+  }
+
+  function saveNote() {
+    const type = document.getElementById('modal-save').dataset.type;
+    const titleEl = document.getElementById('f-title');
+    const title = titleEl ? titleEl.value.trim() : '';
+    const color = getSelectedColor();
+
+    if (type === 'sticky') {
+      const content = document.getElementById('f-content').value.trim();
+      if (modalMode === 'edit' && editingId) {
+        const note = stickyNotes.find(n => n.id === editingId);
+        if (note) { note.title = title; note.content = content; note.color = color; note.ts = Date.now(); }
+      } else {
+        stickyNotes.unshift({ id: uid(), title, content, color, ts: Date.now() });
+      }
+      saveSticky();
+      closeModal();
+      if (activeTab !== 'sticky') switchTab('sticky');
+      else renderSticky();
+    } else {
+      // sync final text values from DOM
+      const inputs = document.querySelectorAll('#modal-item-list input[type="text"]');
+      inputs.forEach((inp, i) => { if (modalItems[i]) modalItems[i].text = inp.value.trim(); });
+      const items = modalItems.filter(i => i.text);
+
+      if (modalMode === 'edit' && editingId) {
+        const note = checklistNotes.find(n => n.id === editingId);
+        if (note) { note.title = title; note.items = items; note.color = color; note.ts = Date.now(); }
+      } else {
+        checklistNotes.unshift({ id: uid(), title, items, color, ts: Date.now() });
+      }
+      saveChecklist();
+      closeModal();
+      if (activeTab !== 'checklist') switchTab('checklist');
+      else renderChecklist();
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    editingId = null;
+    modalItems = [];
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  // keyboard shortcut
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay.classList.contains('open')) saveNote();
+    }
+  });
+
+  // -------- UTILS --------
+  function esc(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  // -------- INIT --------
+  renderSticky();
+</script>
+</body>
+</html>
